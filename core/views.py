@@ -834,7 +834,7 @@ class ScholarYearViewSet(ModelViewSet):
     serializer_class = ScholarYearSerializer
     filter_backends = [filters.DjangoFilterBackend]
     permission_classes = [DjangoModelPermissions]
-    # filterset_fields = ["label"]
+    filterset_fields = ["id","label"]
 
 
 class ClasseGroupViewSet(ModelViewSet):

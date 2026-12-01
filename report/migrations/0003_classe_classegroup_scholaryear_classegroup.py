@@ -15,14 +15,14 @@ class Migration(migrations.Migration):
             model_name="classe",
             name="classeGroup",
             field=models.ForeignKey(
-                default=1, on_delete=django.db.models.deletion.PROTECT, to="report.classegroup"
+                null=True, on_delete=django.db.models.deletion.PROTECT, to="report.classegroup"
             ),
         ),
         migrations.AddField(
             model_name="scholaryear",
             name="classeGroup",
             field=models.ForeignKey(
-                default=1, on_delete=django.db.models.deletion.PROTECT, to="report.classegroup"
+               null=True, on_delete=django.db.models.deletion.PROTECT, to="report.classegroup"
             ),
         ),
     ]

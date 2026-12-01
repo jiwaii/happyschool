@@ -5,7 +5,7 @@ import vue from "@vitejs/plugin-vue";
 import { djangoVitePlugin } from "django-vite-plugin";
 
 import Components from "unplugin-vue-components/vite";
-import {BootstrapVueNextResolver} from "bootstrap-vue-next";
+import { BootstrapVueNextResolver } from "bootstrap-vue-next";
 
 import Icons from "unplugin-icons/vite";
 import IconsResolver from "unplugin-icons/resolver";

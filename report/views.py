@@ -14,7 +14,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 
 from report.models import CotationModel, NoteModel, PeriodModel
 from report.serializers import PeriodSerializer, CotationSerializer, NoteSerializer,ResponsibleGivenCourseSerializer,StudentLevelCourseSerializer
-from core.models import ResponsibleModel, StudentLevelCourseModel
+from core.models import ResponsibleModel, StudentLevelCourseModel, GivenCourseModel
 import json
 from core.utilities import get_menu
 
@@ -60,14 +60,17 @@ class NoteViewSet(ModelViewSet):
     filterset_fields = ["cotation"]
 
 
-class GivenCourseResponsibleViewSet(APIView):
-    def get(self, request, matricule=None):
-        responsible = ResponsibleModel.objects.get(matricule=matricule)
-        serializer = ResponsibleGivenCourseSerializer(responsible) 
-        return Response(serializer.data)
-        
-    # filter_backends = [DjangoFilterBackend]
-    # filterset_fields = ["id"]
+# class GivenCourseResponsibleView(APIView):
+#     def get(self, request, matricule=None,scolaryear=None):
+#         responsible = ResponsibleModel.objects.get(matricule=matricule)
+#         serializer = ResponsibleGivenCourseSerializer(responsible) 
+#         return Response(serializer.data)
+
+class GivenCourseResponsibleViewSet(ModelViewSet):
+    queryset = ResponsibleModel.objects.all()
+    serializer_class = ResponsibleGivenCourseSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["matricule","courses__scholar_year__id"]
     
 class StudentLevelCoursViewSet(ModelViewSet):
     queryset = StudentLevelCourseModel.objects.all()

@@ -24,8 +24,9 @@ export default {
         class="note-row"
     >
         <BCol>
-            {{ note.student_name }}
-            {{ toIntDecimalParser(note.note) }}
+            {{ note.student_name }} :
+            {{ toIntDecimalParser(note.note) }} /{{ note.max_note }}
+            <!-- {{ note.note }} -->
         </BCol>
         <BCol
             sm="2"
@@ -37,8 +38,7 @@ export default {
                 :max="note.max_note"
                 min="0"
                 v-model="note.note"
-                :formatter="toIntDecimalParser()"
-            />
+                />
         </BCol>
         <BCol
             sm="6"

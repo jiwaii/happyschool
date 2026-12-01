@@ -18,8 +18,8 @@ class PeriodModel(models.Model):
     period_label = models.CharField(max_length=200, default="P")
     date_start = models.DateField()
     date_end = models.DateField()
-    classe_group = models.ForeignKey(ClasseGroupModel, on_delete=models.CASCADE)
-    scholar_year = models.ForeignKey(ScholarYearModel, on_delete=models.CASCADE)
+    classe_group = models.ForeignKey(ClasseGroupModel, on_delete=models.CASCADE,null=True)
+    scholar_year = models.ForeignKey(ScholarYearModel, on_delete=models.CASCADE, null=True)
 
     @property
     def classeGroupLabel(self):

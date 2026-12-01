@@ -21,3 +21,6 @@ package-lock.json
 libreschoolfdb
 /scripts/local/
 uv.lock
+schedule_change/
+mail_answer/
+vite.config.js
