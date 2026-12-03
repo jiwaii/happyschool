@@ -75,7 +75,7 @@ class NoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = NoteModel
         fields = ["id","note","comment","cotation","student_level","student_name","max_note"]
-        # depth = 2
+        # depth = 1
 
         validators = [
             serializers.UniqueTogetherValidator(
@@ -94,6 +94,12 @@ class NoteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("La note ne dois pas être inferieur à zéro")
         else:
             return attrs
+
+class NoteGivenCourseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NoteModel
+        fields = ["id","note","comment","cotation","student_level","student_name","max_note"]
+        depth = 1
 
 class ResponsibleGivenCourseSerializer(serializers.ModelSerializer):
     class Meta:

@@ -28,6 +28,7 @@ import Report_GivenCourse from "../Report_GivenCourse.vue";
 import Report_Cotation from "../Report_Cotation.vue";
 import Report_CotationForm from "../Report_CotationForm.vue";
 import Report_Notes from "../Report_Notes.vue";
+import Report_GivenCourse_StudentLevel from "../Report_GivenCourse_StudentLevel.vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
 const router = createRouter({
@@ -93,8 +94,13 @@ const router = createRouter({
             props: true,
         },
         {
-            path: "/cotation_notes/:id",
+            path: "/cotation_notes/:givencourse_id/:id",
             component: Report_Notes,
+            props: true,
+        },
+        {
+            path: "/givencourse_student/:givencourse",
+            component: Report_GivenCourse_StudentLevel,
             props: true,
         },
     ],

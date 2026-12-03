@@ -1,5 +1,19 @@
 <template>
     <BContainer>
+        <BAlert
+            variant="success"
+            v-model="showSaveAlert"
+            dismissible
+            >
+            Points sauvegardés
+            </BAlert>
+            <BAlert
+                v-model="showErrorAlert"
+                variant="danger"
+                dismissible
+            >
+            Une erreur s'est produit
+            </BAlert>
         <h2 v-if="cotationInfo">
             {{ cotationInfo.title }}
         </h2>
@@ -36,6 +50,16 @@
                     <NoteRow :note="note" />
                 </div>
             </BCol>
+            <BCol cols="4">
+                <BTable 
+                    striped
+                    :items="studentsInCourse"
+                    :fields="studentFields"
+                    
+                    >
+
+                </BTable>
+            </BCol>
         </BRow>
     </BContainer>
 </template>
@@ -52,6 +76,10 @@ export default {
             type: String,
             default: "0",
         },
+        givencourse_id:{
+            type: String,
+            default: "0",
+        },
     },
     components: {
         NoteRow,
@@ -60,6 +88,7 @@ export default {
     data: function () {
         return {
             entries: [],
+            studentsInCourse:[],
             cotationInfo: null,
             form_note: {
                 id: null,
@@ -68,6 +97,24 @@ export default {
                 cotation: null,
                 student_level: null,
             },
+            studentFields:[
+                {
+                    key:'first_name',
+                    label:'Prénom',
+                    accessor: (item) => `${item.student_level.student.first_name}`,
+                },
+                {
+                    key:'last_name',
+                    label:'Nom',
+                    accessor: (item) => `${item.student_level.student.last_name}`,
+                },{
+                    key:'classe',
+                    label:'Classe',
+                    accessor: (item) => `${item.student_level.classe.year}${item.student_level.classe.letter.toUpperCase()}`,
+                },
+            ],
+            showSaveAlert: false,
+            showErrorAlert: false,
         };
     },
     methods: {
@@ -87,7 +134,17 @@ export default {
                     }
                 });
         },
+        getStudentInCourse() {
+            return axios.get(`/report/api/studentlevelcourse/?course=${this.givencourse_id}`)
+                .then((response) => {
+                    if (response.data) {
+                        console.log(response.data.results)
+                        this.studentsInCourse = response.data.results;
+                    }
+                });
+        },
         save() {
+            let countError = 0;
             this.entries.forEach((note) => {
                 // console.log(note);
                 this.form_note.id = note.id;
@@ -95,7 +152,7 @@ export default {
                 this.form_note.comment = note.comment;
                 this.form_note.cotation = note.cotation;
                 this.form_note.student_level = note.student_level;
-                console.log(this.form_note);
+                
                 axios.put(`/report/api/note/${this.form_note.id}/`, this.form_note, token).then(
                     () => {
                         console.log(this.form_note);
@@ -103,14 +160,22 @@ export default {
                 ).catch(
                     (error) => {
                         console.log(error);
+                        countError++;
                     },
                 );
             });
+            if (countError == 0){
+                this.showSaveAlert = true;
+            }else{
+                this.showErrorAlert = true;
+            }
+            
         },
     },
     mounted: function () {
-        this.getNoteList();
         this.getCotationInfo();
+        this.getStudentInCourse();
+        this.getNoteList();
     },
 };
 

@@ -34,6 +34,7 @@ router.register(r"api/cotation", views.CotationViewSet)
 router.register(r"api/note", views.NoteViewSet)
 router.register(r"api/studentlevelcourse", views.StudentLevelCoursViewSet)
 router.register(r"api/responsiblecourses", views.GivenCourseResponsibleViewSet)
+router.register(r"api/studentnotefromcourse", views.StudentNotesFromGivenCoursViewSet,basename='notecotationgivencourse')
 
 
 

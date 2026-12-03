@@ -176,22 +176,21 @@ export default {
             } else {
                 axios.post("/report/api/cotation/", this.form, token).then((response) => {
                     let newCotation_id = response.data.id;
-                    this.studentsInCourse.forEach(
-                        (student) => {
-                            this.createNote(newCotation_id, student.student_level.id);
-                        },
-                    );
-                    let url = (evalRedirect == true) ? `/cotation_notes/${newCotation_id}` : `/cotation/${this.givencours}`;
+                    // this.studentsInCourse.forEach(
+                    //     (student) => {
+                    //         this.createNote(newCotation_id, student.student_level.id);
+                    //     },
+                    // );
+                    url = (evalRedirect == true) ? `/cotation_notes/${newCotation_id}` : `/cotation/${this.givencours}`;
                     this.$router.push(url);
-                })
+                    })
                     .catch((error) => {
                         console.log(error.response.data);
-                        alert(error.response.data.non_field_errors);
-                    })
-                    .finally(() => {
-                        console.log("Request completed");
-                    });
-            }
+                    }
+                );
+            };
+            console.log(url);
+            // this.$router.push(url);
         },
         deleteItem() {
             console.log("delete");

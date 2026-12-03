@@ -36,6 +36,12 @@
                     >
                         Nouvelle cotation
                     </BButton>
+                    <BButton
+                        variant="primary"
+                        :to="`/givencourse_student/${givencours}`"
+                    >
+                        Résultats individuel
+                    </BButton>
                 </div>
             </BCol>
             <BCol
@@ -64,7 +70,7 @@
                             size="sm"
                             class="me-1"
                             variant="primary"
-                            :to="`/cotation_notes/${id.value}`"
+                            :to="`/cotation_notes/${givencours}/${id.value}`"
                         >
                             Voir (et évaluer)
                         </BButton>

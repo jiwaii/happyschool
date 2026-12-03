@@ -13,7 +13,7 @@ from rest_framework.viewsets import ModelViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 
 from report.models import CotationModel, NoteModel, PeriodModel
-from report.serializers import PeriodSerializer, CotationSerializer, NoteSerializer,ResponsibleGivenCourseSerializer,StudentLevelCourseSerializer
+from report.serializers import PeriodSerializer, CotationSerializer, NoteSerializer,ResponsibleGivenCourseSerializer,StudentLevelCourseSerializer,NoteGivenCourseSerializer
 from core.models import ResponsibleModel, StudentLevelCourseModel, GivenCourseModel
 import json
 from core.utilities import get_menu
@@ -57,8 +57,13 @@ class NoteViewSet(ModelViewSet):
     queryset = NoteModel.objects.all().order_by("student_level__student__last_name")
     serializer_class = NoteSerializer
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["cotation"]
-
+    filterset_fields = ["cotation","student_level__id","cotation__given_course__id"]
+    
+class StudentNotesFromGivenCoursViewSet(ModelViewSet):
+    queryset = NoteModel.objects.all()
+    serializer_class = NoteGivenCourseSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["student_level__id","cotation__given_course__id"]
 
 # class GivenCourseResponsibleView(APIView):
 #     def get(self, request, matricule=None,scolaryear=None):

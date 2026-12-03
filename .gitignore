@@ -1,3 +1,4 @@
+.gitignore
 venv_happyschool/
 *__pycache__*
 .idea
@@ -24,3 +25,4 @@ uv.lock
 schedule_change/
 mail_answer/
 vite.config.js
+package.json
