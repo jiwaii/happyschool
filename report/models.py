@@ -69,6 +69,16 @@ class NoteModel(models.Model):
     @property
     def max_note(self):
         return self.cotation.max_note
+    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+              name="unique_note",
+              fields=["cotation","student_level"],
+              violation_error_message="Élève déjà ajouté dans la cotation !",
+            ),
+        ]
+            
 
 
 # class PeriodCommentModel(models.Model):

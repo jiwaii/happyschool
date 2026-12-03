@@ -148,15 +148,15 @@ export default {
                     }
                 });
         },
-        createNote(cotation_id, student_level_id) {
-            this.form_note.note = 0;
-            this.form_note.comment = "";
-            this.form_note.cotation = cotation_id;
-            this.form_note.student_level = student_level_id;
-            axios.post("/report/api/note/", this.form_note, token).catch((err) => {
-                console.log(err);
-            });
-        },
+        // createNote(cotation_id, student_level_id) {
+        //     this.form_note.note = 0;
+        //     this.form_note.comment = "";
+        //     this.form_note.cotation = cotation_id;
+        //     this.form_note.student_level = student_level_id;
+        //     axios.post("/report/api/note/", this.form_note, token).catch((err) => {
+        //         console.log(err);
+        //     });
+        // },
         convertDateFr: function (date) {
             // return Moment(date).calendar();
 
@@ -167,7 +167,7 @@ export default {
             if (this.id != "0") {
                 axios.put(`/report/api/cotation/${this.id}/`, this.form, token).then(
                     () => {
-                        url = (evalRedirect == true) ? `/cotation_notes/${this.id}` : `/cotation/${this.givencours}`;
+                        url = (evalRedirect == true) ? `/cotation_notes/${this.givencours}/${this.id}` : `/cotation/${this.givencours}`;
                         this.$router.push(url);
                     }).catch(
                     (error) => {
@@ -181,7 +181,7 @@ export default {
                     //         this.createNote(newCotation_id, student.student_level.id);
                     //     },
                     // );
-                    url = (evalRedirect == true) ? `/cotation_notes/${newCotation_id}` : `/cotation/${this.givencours}`;
+                    url = (evalRedirect == true) ? `/cotation_notes/${this.givencours}/${newCotation_id}` : `/cotation/${this.givencours}`;
                     this.$router.push(url);
                     })
                     .catch((error) => {

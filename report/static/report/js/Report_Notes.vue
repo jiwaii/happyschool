@@ -50,14 +50,25 @@
                     <NoteRow :note="note" />
                 </div>
             </BCol>
-            <BCol cols="4">
+            <BCol cols="3">
                 <BTable 
                     striped
+                    responsive="sm"
                     :items="studentsInCourse"
                     :fields="studentFields"
-                    
                     >
-
+                    <template #cell(options)="data">
+                        <!-- {{ op.item.student_level }} -->
+                        <BButton
+                        variant="success"
+                        >+</BButton>
+                    </template>
+                    <template #cell(student)="data">
+                        {{  data.item.student_level.student.first_name }}
+                        {{  data.item.student_level.student.last_name }}
+                        {{  data.item.student_level.classe.year }}{{  data.item.student_level.classe.letter.toUpperCase() }}
+                    </template>
+                    
                 </BTable>
             </BCol>
         </BRow>
@@ -99,19 +110,23 @@ export default {
             },
             studentFields:[
                 {
-                    key:'first_name',
-                    label:'Prénom',
-                    accessor: (item) => `${item.student_level.student.first_name}`,
+                    key:'options',
+                    label:'Ajouter',
                 },
                 {
-                    key:'last_name',
-                    label:'Nom',
-                    accessor: (item) => `${item.student_level.student.last_name}`,
-                },{
-                    key:'classe',
-                    label:'Classe',
-                    accessor: (item) => `${item.student_level.classe.year}${item.student_level.classe.letter.toUpperCase()}`,
+                    key:'student',
+                    label:'Élèves',
                 },
+
+                // {
+                //     key:'last_name',
+                //     label:'Nom',
+                //     accessor: (item) => `${item.student_level.student.last_name}`,
+                // },{
+                //     key:'classe',
+                //     label:'Classe',
+                //     accessor: (item) => `${item.student_level.classe.year}${item.student_level.classe.letter.toUpperCase()}`,
+                // },
             ],
             showSaveAlert: false,
             showErrorAlert: false,
@@ -142,6 +157,15 @@ export default {
                         this.studentsInCourse = response.data.results;
                     }
                 });
+        },
+        addNote(cotation_id, student_level_id) {
+            this.form_note.note = -1;
+            this.form_note.comment = "";
+            this.form_note.cotation = cotation_id;
+            this.form_note.student_level = student_level_id;
+            axios.post("/report/api/note/", this.form_note, token).catch((err) => {
+                console.log(err);
+            });
         },
         save() {
             let countError = 0;
