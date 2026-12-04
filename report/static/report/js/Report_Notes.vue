@@ -12,7 +12,7 @@
                 variant="danger"
                 dismissible
             >
-            Une erreur s'est produit
+            {{msgError}}
             </BAlert>
         <h2 v-if="cotationInfo">
             {{ cotationInfo.title }}
@@ -43,6 +43,26 @@
             <BCol
                 v-if="entries"
             >
+            <!-- T-HEAD  -->
+            <BRow
+        class="note-row"
+        >
+            <BCol>
+                Nom : points enregistrés
+            </BCol>
+            <BCol
+                sm="2"
+                lg="2"
+            >
+            Points
+            </BCol>
+            <BCol
+                sm="6"
+            >
+            Commentaires
+            </BCol>
+            <!-- T-DATA -->
+        </BRow>
                 <div
                     v-for="note in entries"
                     :key="note"
@@ -61,6 +81,7 @@
                         <!-- {{ op.item.student_level }} -->
                         <BButton
                         variant="success"
+                        @click="addNoteInCotation(data.item)"
                         >+</BButton>
                     </template>
                     <template #cell(student)="data">
@@ -76,7 +97,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import axios, { formToJSON } from "axios";
 import NoteRow from "./Report_NotesRow.vue";
 
 const token = { xsrfCookieName: "csrftoken", xsrfHeaderName: "X-CSRFToken" };
@@ -117,19 +138,10 @@ export default {
                     key:'student',
                     label:'Élèves',
                 },
-
-                // {
-                //     key:'last_name',
-                //     label:'Nom',
-                //     accessor: (item) => `${item.student_level.student.last_name}`,
-                // },{
-                //     key:'classe',
-                //     label:'Classe',
-                //     accessor: (item) => `${item.student_level.classe.year}${item.student_level.classe.letter.toUpperCase()}`,
-                // },
             ],
             showSaveAlert: false,
             showErrorAlert: false,
+            msgError:"",
         };
     },
     methods: {
@@ -158,13 +170,22 @@ export default {
                     }
                 });
         },
-        addNote(cotation_id, student_level_id) {
-            this.form_note.note = -1;
+        addNoteInCotation(student) {
+            console.log(student.student_level.id);
+            console.log(this.id);
+            this.form_note.note = 0;
             this.form_note.comment = "";
-            this.form_note.cotation = cotation_id;
-            this.form_note.student_level = student_level_id;
-            axios.post("/report/api/note/", this.form_note, token).catch((err) => {
-                console.log(err);
+            this.form_note.cotation = this.id;
+            this.form_note.student_level = student.student_level.id;
+            axios.post("/report/api/note/", this.form_note, token)
+            .then((response) => {
+                    console.log(response);
+                    this.getNoteList();
+            })
+            .catch((e) => {
+                this.msgError = e.response.data.non_field_errors[0]
+                console.log(this.msgError);
+                this.showErrorAlert = true;
             });
         },
         save() {
@@ -191,6 +212,7 @@ export default {
             if (countError == 0){
                 this.showSaveAlert = true;
             }else{
+                this.msgError = "Problème survenue durant la sauvegardes des notes"
                 this.showErrorAlert = true;
             }
             

@@ -82,7 +82,7 @@ class NoteSerializer(serializers.ModelSerializer):
                 queryset=model.objects.all(),
                 fields=["cotation", "student_level"],
                 
-                message="élève déjà ajouté(e) dans la cotation",
+                message="Élève(e) déjà ajouté(e) dans la cotation",
             )
         ]
     

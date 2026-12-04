@@ -37,6 +37,7 @@
                     </template>
                     <template #cell(id)="id">
                         <BButton
+                            variant="primary"
                             size="sm"
                             class="me-1"
                             :to="'/cotation/'+id.value"
