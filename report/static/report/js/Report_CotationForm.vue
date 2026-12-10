@@ -1,25 +1,25 @@
 <template>
     <BContainer>
         <h1>{{ (this.id > 0) ? "Mettre à jour une":"Nouvelle" }} cotation </h1>
-        <BRow>
-            <BCol
-                id="nav-info"
-                sm="2"
-            >
-                <div class="d-grid gap-2">
-                    <BButton
-                        :to="`/cotation/${givencours}`"
-                        rel="noopener"
-                    >
-                        Retour
-                    </BButton>
-                </div>
-            </BCol>
-            <BCol
-                id="form"
-                md="auto"
-            >
-                <BForm>
+        <BForm>
+            <BRow>
+                <BCol
+                    id="nav-info"
+                    sm="2"
+                >
+                    <div class="d-grid gap-2">
+                        <BButton
+                            :to="`/cotation/${givencours}`"
+                            rel="noopener"
+                        >
+                            Retour
+                        </BButton>
+                    </div>
+                </BCol>
+                <BCol
+                    md="6"
+                    cols="12"
+                >
                     <BFormGroup
                         id="input-group-1"
                         label="Titre ou nom"
@@ -33,6 +33,8 @@
                             required
                         />
                     </BFormGroup>
+                </BCol>
+                <BCol>
                     <BFormGroup
                         id="input-group-2"
                         label="Note maximale"
@@ -49,6 +51,8 @@
                             required
                         />
                     </BFormGroup>
+                </BCol>
+                <BCol>
                     <BFormGroup
                         id="input-group-3"
                         label="Date"
@@ -62,7 +66,18 @@
                             required
                         />
                     </BFormGroup>
+                </BCol>
+            </BRow>
+            <BRow>
+                <BCol
+                    sm="2"
+                />
+                <BCol
+                    md="6"
+                    cols="10"
+                >
                     <BButton
+                        style="margin: 2px;"
                         @click="submit(false)"
                         variant="primary"
                         :disabled="sending"
@@ -70,23 +85,29 @@
                         Soumettre
                     </BButton>
                     <BButton
+                        style="margin: 2px;"
                         @click="submit(true)"
                         variant="primary"
                         :disabled="sending"
                     >
                         Soumettre et évaluer
                     </BButton>
-                    <BButton
-                        v-if="(this.id > 0)"
-                        @click="deleteItem"
-                        variant="danger"
-                        :disabled="sending"
-                    >
-                        Supprimer
-                    </BButton>
-                </BForm>
-            </BCol>
-        </BRow>
+                    <BCol>
+                        <BButton
+                            style="margin: 2px;"
+                            v-if="(this.id > 0)"
+                            @click="deleteItem"
+                            variant="danger"
+                            :disabled="sending"
+                        >
+                            Supprimer
+                        </BButton>
+                    </BCol>
+                </BCol>
+
+                <BCol />
+            </BRow>
+        </BForm>
     </BContainer>
 </template>
 
@@ -94,6 +115,7 @@
 
 import axios from "axios";
 import { DateTime } from "luxon";
+import { useModal } from "bootstrap-vue-next/composables/useModal";
 
 const token = { xsrfCookieName: "csrftoken", xsrfHeaderName: "X-CSRFToken" };
 
@@ -107,6 +129,10 @@ export default {
             type: String,
             default: "0",
         },
+    },
+    setup: function () {
+        // const { create } = useModal();
+        return { createModal: useModal().create };
     },
     data: function () {
         return {
@@ -183,24 +209,36 @@ export default {
                     // );
                     url = (evalRedirect == true) ? `/cotation_notes/${this.givencours}/${newCotation_id}` : `/cotation/${this.givencours}`;
                     this.$router.push(url);
-                    })
+                })
                     .catch((error) => {
                         console.log(error.response.data);
-                    }
-                );
+                    },
+                    );
             };
             console.log(url);
             // this.$router.push(url);
         },
         deleteItem() {
             console.log("delete");
-            axios.delete(`/report/api/cotation/${this.id}/`, token).then(
-                () => {
-                    this.$router.push(`/cotation/${this.givencours}`);
-                }).catch(
-                (error) => {
-                    console.log(error);
-                });
+            this.createModal({
+                body: "La suppression de cette cotation (devoir, interrogation...) supprimera toutes ses notes enregistrés pour chaque élève",
+                title: "Êtes-vous sûre ?",
+                okTitle: "Oui",
+                okVariant: "danger",
+                cancelTitle: "Non",
+                centered: true,
+            }).show().then((resp) => {
+                console.log(resp);
+                if (resp.ok) {
+                    axios.delete(`/report/api/cotation/${this.id}/`, token).then(
+                        () => {
+                            this.$router.push(`/cotation/${this.givencours}`);
+                        }).catch(
+                        (error) => {
+                            console.log(error);
+                        });
+                }
+            });
         },
     },
     mounted: function () {

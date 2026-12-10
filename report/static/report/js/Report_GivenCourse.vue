@@ -3,11 +3,12 @@
         <h1>Mes cours</h1>
         <div style="text-align: center; width: 200px; margin: auto; margin-bottom: 10px;">
             <BFormSelect
-            v-model="selected_year"
-            :options="scholar_years"
-            @change="changeScolaryear"
-            value-field="id"
-            text-field="label"/>
+                v-model="selected_year"
+                :options="scholar_years"
+                @change="changeScolaryear"
+                value-field="id"
+                text-field="label"
+            />
         </div>
         <BRow>
             <BCol
@@ -53,7 +54,7 @@
 
 <script>
 
-import { options } from "@fullcalendar/core/preact.js";
+// import { options } from "@fullcalendar/core/preact.js";
 import axios from "axios";
 
 export default {
@@ -68,23 +69,22 @@ export default {
             entries: [],
             userMatricule: null,
             studentCourseEntries: [],
-            scholar_years:[],
-            selected_year:"",
-            current_year:"",
+            scholar_years: [],
+            selected_year: "",
+            current_year: "",
         };
     },
     methods: {
-        getCurrentLabelYear(){
-            let yearNow = new Date(Date.now())
-            return `${yearNow.getFullYear()}-${yearNow.getFullYear()+1}`.toString()
+        getCurrentLabelYear() {
+            let yearNow = new Date(Date.now());
+            return `${yearNow.getFullYear()}-${yearNow.getFullYear() + 1}`.toString();
         },
-        getGivenCourses(scholarYear) {           
+        getGivenCourses(scholarYear) {
             return axios.get(`/report/api/responsiblecourses/?matricule=${this.userMatricule}&courses__scholar_year__id=${scholarYear}`)
                 .then((response) => {
-                    if (response.data.count > 0){
+                    if (response.data.count > 0) {
                         this.entries = response.data.results[0].courses;
-                    }
-                    else{
+                    } else {
                         this.entries = [];
                     }
                 });
@@ -93,21 +93,20 @@ export default {
             // eslint-disable-next-line no-undef
             if (user_properties && user_properties.matricule) this.userMatricule = user_properties.matricule;
         },
-        loadScholarYearList(){
-            return axios.get(`/core/api/scholar_year/`)
+        loadScholarYearList() {
+            return axios.get("/core/api/scholar_year/")
                 .then((response) => {
                     this.scholar_years = response.data.results;
                     // console.log(this.scholar_years);
-
                 });
         },
-        loadPage(){
-            // init with current scholar year 
+        loadPage() {
+            // init with current scholar year
             return axios.get(`/core/api/scholar_year/?label=${this.getCurrentLabelYear()}`)
                 .then((response) => {
                     console.log(response.data.results[0]);
                     this.selected_year = response.data.results[0].id;
-                    this.getGivenCourses(this.selected_year)
+                    this.getGivenCourses(this.selected_year);
                 });
         },
         // setDefaultSelectScholaryear(scholarYear){
@@ -117,7 +116,7 @@ export default {
         //             // console.log(this.selected_year);
         //         });
         // },
-        changeScolaryear(){
+        changeScolaryear() {
             this.getGivenCourses(this.selected_year);
         },
     },
@@ -125,8 +124,6 @@ export default {
         this.getUserMatricule();
         this.loadScholarYearList();
         this.loadPage();
-        
-
     },
 };
 

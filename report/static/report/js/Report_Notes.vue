@@ -1,24 +1,27 @@
 <template>
     <BContainer>
-        <BAlert
-            variant="success"
-            v-model="showSaveAlert"
-            dismissible
+        <div class="toast-container position-fixed p-3">
+            <BToast
+                variant="success"
+                v-model="showSaveAlert"
+                class="top-0 start-0"
+                dismissible
             >
-            Points sauvegardés
-            </BAlert>
-            <BAlert
+                Points sauvegardés
+            </BToast>
+            <BToast
                 v-model="showErrorAlert"
                 variant="danger"
                 dismissible
             >
-            {{msgError}}
-            </BAlert>
+                {{ msgError }}
+            </BToast>
+        </div>
         <h2 v-if="cotationInfo">
             {{ cotationInfo.title }}
         </h2>
         <h3 v-if="cotationInfo">
-            Sur {{ cotationInfo.max_note }} points
+            Sur {{ toIntDecimalParser(cotationInfo.max_note) }} points
         </h3>
         <BRow>
             <BCol
@@ -36,60 +39,54 @@
                         @click="save()"
                         variant="success"
                     >
-                        Soumettre
+                        Enregistrer les notes
                     </BButton>
                 </div>
             </BCol>
             <BCol
-                v-if="entries"
+                v-if="notesList"
             >
-            <!-- T-HEAD  -->
-            <BRow
-        class="note-row"
-        >
-            <BCol>
-                Nom : points enregistrés
-            </BCol>
-            <BCol
-                sm="2"
-                lg="2"
-            >
-            Points
-            </BCol>
-            <BCol
-                sm="6"
-            >
-            Commentaires
-            </BCol>
-            <!-- T-DATA -->
-        </BRow>
-                <div
-                    v-for="note in entries"
-                    :key="note"
+                <!-- T-HEAD  -->
+                <BRow
+                    class="note-header"
                 >
-                    <NoteRow :note="note" />
+                    <BCol>
+                        Nom : points enregistrés
+                    </BCol>
+                    <BCol
+                        sm="2"
+                        lg="2"
+                    >
+                        Points
+                    </BCol>
+                    <BCol
+                        sm="6"
+                    >
+                        Commentaires
+                    </BCol>
+                    <!-- T-DATA -->
+                </BRow>
+                <div
+                    v-for="note in notesList"
+                    :key="note.id"
+                >
+                    <NoteRow
+                        :note="note"
+                    />
                 </div>
             </BCol>
             <BCol cols="3">
-                <BTable 
+                <BTable
                     striped
                     responsive="sm"
                     :items="studentsInCourse"
                     :fields="studentFields"
-                    >
-                    <template #cell(options)="data">
-                        <!-- {{ op.item.student_level }} -->
-                        <BButton
-                        variant="success"
-                        @click="addNoteInCotation(data.item)"
-                        >+</BButton>
-                    </template>
+                >
                     <template #cell(student)="data">
-                        {{  data.item.student_level.student.first_name }}
-                        {{  data.item.student_level.student.last_name }}
-                        {{  data.item.student_level.classe.year }}{{  data.item.student_level.classe.letter.toUpperCase() }}
+                        {{ data.item.student_level.student.first_name }}
+                        {{ data.item.student_level.student.last_name }}
+                        {{ data.item.student_level.classe.year }}{{ data.item.student_level.classe.letter.toUpperCase() }}
                     </template>
-                    
                 </BTable>
             </BCol>
         </BRow>
@@ -97,18 +94,18 @@
 </template>
 
 <script>
-import axios, { formToJSON } from "axios";
+import axios from "axios";
 import NoteRow from "./Report_NotesRow.vue";
 
 const token = { xsrfCookieName: "csrftoken", xsrfHeaderName: "X-CSRFToken" };
 
 export default {
     props: {
-        id: {
+        cotationId: {
             type: String,
             default: "0",
         },
-        givencourse_id:{
+        givencourseId: {
             type: String,
             default: "0",
         },
@@ -119,109 +116,95 @@ export default {
     },
     data: function () {
         return {
-            entries: [],
-            studentsInCourse:[],
+            notesList: [],
+            existingNotesList: [],
+            studentsInCourse: [],
             cotationInfo: null,
-            form_note: {
-                id: null,
-                note: null,
-                comment: null,
-                cotation: null,
-                student_level: null,
-            },
-            studentFields:[
+            studentFields: [
                 {
-                    key:'options',
-                    label:'Ajouter',
-                },
-                {
-                    key:'student',
-                    label:'Élèves',
+                    key: "student",
+                    label: "Participants du cours",
                 },
             ],
-            showSaveAlert: false,
-            showErrorAlert: false,
-            msgError:"",
+            showSaveAlert: 0,
+            showErrorAlert: 0,
+            msgError: "",
+            toIntDecimalParser: (value) => {
+                return Intl.NumberFormat("fr-BE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value).toString();
+            },
         };
     },
     methods: {
-        getNoteList() {
-            return axios.get(`/report/api/note/?cotation=${this.id}`)
-                .then((response) => {
-                    if (response.data) {
-                        this.entries = response.data.results;
-                    }
-                });
-        },
         getCotationInfo() {
-            return axios.get(`/report/api/cotation/${this.id}`)
+            return axios.get(`/report/api/cotation/${this.cotationId}`)
                 .then((response) => {
                     if (response.data) {
                         this.cotationInfo = response.data;
                     }
                 });
         },
-        getStudentInCourse() {
-            return axios.get(`/report/api/studentlevelcourse/?course=${this.givencourse_id}`)
-                .then((response) => {
-                    if (response.data) {
-                        console.log(response.data.results)
-                        this.studentsInCourse = response.data.results;
-                    }
-                });
-        },
-        addNoteInCotation(student) {
-            console.log(student.student_level.id);
-            console.log(this.id);
-            this.form_note.note = 0;
-            this.form_note.comment = "";
-            this.form_note.cotation = this.id;
-            this.form_note.student_level = student.student_level.id;
-            axios.post("/report/api/note/", this.form_note, token)
-            .then((response) => {
-                    console.log(response);
-                    this.getNoteList();
-            })
-            .catch((e) => {
-                this.msgError = e.response.data.non_field_errors[0]
-                console.log(this.msgError);
-                this.showErrorAlert = true;
-            });
+        getNotesList() {
+            let promises = [
+                axios.get(`/report/api/studentlevelcourse/?course=${this.givencourseId}`),
+                axios.get(`/report/api/note/?cotation=${this.cotationId}`),
+            ];
+            Promise.all(promises).then(
+                (response) => {
+                    // Create a blank form for each student in course
+                    // And fill them with existing note
+                    this.studentsInCourse = response[0].data.results;
+                    this.existingNotesList = response[1].data.results;
+
+                    this.studentsInCourse.forEach((item) => {
+                        let formNote = {
+                            // id: null,
+                            note: null,
+                            comment: null,
+                            cotation: this.cotationId,
+                            student_level: item.student_level.id,
+                            student_info: item.student_level,
+                        };
+                            // IF STUDENT HAVE A NOTE IN THE COTATION:
+                            // Add note's ID, NOTE and COMMENT
+                        this.existingNotesList.forEach((exitingNote) => {
+                            if (item.student_level.id == exitingNote.student_level) {
+                                formNote.comment = exitingNote.comment;
+                                formNote.id = exitingNote.id;
+                                formNote.note = exitingNote.note;
+                                formNote.max_note = exitingNote.max_note;
+                            };
+                        });
+                        this.notesList.push(formNote);
+                    });
+                },
+            );
         },
         save() {
-            let countError = 0;
-            this.entries.forEach((note) => {
-                // console.log(note);
-                this.form_note.id = note.id;
-                this.form_note.note = note.note;
-                this.form_note.comment = note.comment;
-                this.form_note.cotation = note.cotation;
-                this.form_note.student_level = note.student_level;
-                
-                axios.put(`/report/api/note/${this.form_note.id}/`, this.form_note, token).then(
-                    () => {
-                        console.log(this.form_note);
-                    },
-                ).catch(
-                    (error) => {
-                        console.log(error);
-                        countError++;
-                    },
-                );
-            });
-            if (countError == 0){
-                this.showSaveAlert = true;
-            }else{
-                this.msgError = "Problème survenue durant la sauvegardes des notes"
-                this.showErrorAlert = true;
-            }
-            
+            const promisesNotes = this.notesList
+                .filter(n => n.note && !isNaN(n.note) && n.note >= 0)
+                .map((n) => {
+                    if ("id" in n) {
+                        return axios.put(`/report/api/note/${n.id}/`, n, token);
+                    }
+                    return axios.post("/report/api/note/", n, token);
+                });
+            Promise.all(promisesNotes).then(
+                () => {
+                    console.log(promisesNotes);
+                    this.showSaveAlert = 2000;
+                },
+            ).catch(
+                (error) => {
+                    console.log(error);
+                    this.msgError = "Problème survenue durant la sauvegardes des notes";
+                    this.showErrorAlert = 5000;
+                },
+            );
         },
     },
     mounted: function () {
         this.getCotationInfo();
-        this.getStudentInCourse();
-        this.getNoteList();
+        this.getNotesList();
     },
 };
 

@@ -24,8 +24,8 @@ export default {
         class="note-row"
     >
         <BCol>
-            {{ note.student_name }} :
-            {{ toIntDecimalParser(note.note) }} /{{ note.max_note }}
+            {{ note.student_info.student.first_name }} {{ note.student_info.student.last_name }} :
+            {{ (note.note != null)? `${toIntDecimalParser(note.note)} /` : "N/A" }}{{ note.max_note }}
             <!-- {{ note.note }} -->
         </BCol>
         <BCol
@@ -38,7 +38,7 @@ export default {
                 :max="note.max_note"
                 min="0"
                 v-model="note.note"
-                />
+            />
         </BCol>
         <BCol
             sm="6"
@@ -56,6 +56,14 @@ export default {
     border: 2px #579fd1 solid;
     margin: 2px;
     padding: 0.5%;
+    border-radius: 5px;
+}
+.note-header{
+    background-color: #cdd1d6;
+    border: 2px #579fd1 solid;
+    margin: 2px;
+    padding: 0.5%;
+    font-weight: bold;
     border-radius: 5px;
 }
 .note-row:hover{

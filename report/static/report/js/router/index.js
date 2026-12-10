@@ -94,7 +94,7 @@ const router = createRouter({
             props: true,
         },
         {
-            path: "/cotation_notes/:givencourse_id/:id",
+            path: "/cotation_notes/:givencourseId/:cotationId",
             component: Report_Notes,
             props: true,
         },
