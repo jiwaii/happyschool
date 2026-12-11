@@ -12,6 +12,7 @@
             <BToast
                 v-model="showErrorAlert"
                 variant="danger"
+                class="top-0 start-0"
                 dismissible
             >
                 {{ msgError }}
@@ -75,7 +76,7 @@
                     />
                 </div>
             </BCol>
-            <BCol cols="3">
+            <!-- <BCol cols="3">
                 <BTable
                     striped
                     responsive="sm"
@@ -88,7 +89,7 @@
                         {{ data.item.student_level.classe.year }}{{ data.item.student_level.classe.letter.toUpperCase() }}
                     </template>
                 </BTable>
-            </BCol>
+            </BCol> -->
         </BRow>
     </BContainer>
 </template>
@@ -135,16 +136,9 @@ export default {
         };
     },
     methods: {
-        getCotationInfo() {
-            return axios.get(`/report/api/cotation/${this.cotationId}`)
-                .then((response) => {
-                    if (response.data) {
-                        this.cotationInfo = response.data;
-                    }
-                });
-        },
         getNotesList() {
             let promises = [
+                axios.get(`/report/api/cotation/${this.cotationId}`),
                 axios.get(`/report/api/studentlevelcourse/?course=${this.givencourseId}`),
                 axios.get(`/report/api/note/?cotation=${this.cotationId}`),
             ];
@@ -152,30 +146,52 @@ export default {
                 (response) => {
                     // Create a blank form for each student in course
                     // And fill them with existing note
-                    this.studentsInCourse = response[0].data.results;
-                    this.existingNotesList = response[1].data.results;
-
-                    this.studentsInCourse.forEach((item) => {
-                        let formNote = {
-                            // id: null,
-                            note: null,
-                            comment: null,
-                            cotation: this.cotationId,
-                            student_level: item.student_level.id,
-                            student_info: item.student_level,
-                        };
-                            // IF STUDENT HAVE A NOTE IN THE COTATION:
-                            // Add note's ID, NOTE and COMMENT
-                        this.existingNotesList.forEach((exitingNote) => {
-                            if (item.student_level.id == exitingNote.student_level) {
-                                formNote.comment = exitingNote.comment;
-                                formNote.id = exitingNote.id;
-                                formNote.note = exitingNote.note;
-                                formNote.max_note = exitingNote.max_note;
-                            };
-                        });
-                        this.notesList.push(formNote);
+                    this.cotationInfo = response[0].data;
+                    this.studentsInCourse = response[1].data.results;
+                    this.existingNotesList = response[2].data.results;
+                    // console.log(this.existingNotesList);
+                    // console.log(this.studentsInCourse);
+                    this.notesList = this.studentsInCourse.map((st) => {
+                        delete st.date_end;
+                        delete st.date_start;
+                        delete st.id;
+                        st.student_info = st.student_level;
+                        st.student_level = st.student_level.id;
+                        st.note = null;
+                        st.max_note = this.cotationInfo.max_note;
+                        st.cotation = this.cotationId;
+                        const noteMatch = this.existingNotesList.find(n => n.student_level === st.student_level);
+                        console.log(noteMatch);
+                        if (noteMatch) {
+                            st.id = noteMatch.id;
+                            st.note = noteMatch.note;
+                            st.comment = noteMatch.comment;
+                        }
+                        return st;
                     });
+                    console.log(this.notesList);
+
+                    // this.studentsInCourse.forEach((item) => {
+                    //     let formNote = {
+                    //         // id: null,
+                    //         note: null,
+                    //         comment: null,
+                    //         cotation: this.cotationId,
+                    //         student_level: item.student_level.id,
+                    //         student_info: item.student_level,
+                    //     };
+                    //         // IF STUDENT HAVE A NOTE IN THE COTATION:
+                    //         // Add note's ID, NOTE and COMMENT
+                    //     this.existingNotesList.forEach((exitingNote) => {
+                    //         if (item.student_level.id == exitingNote.student_level) {
+                    //             formNote.comment = exitingNote.comment;
+                    //             formNote.id = exitingNote.id;
+                    //             formNote.note = exitingNote.note;
+                    //             formNote.max_note = exitingNote.max_note;
+                    //         };
+                    //     });
+                    //     this.notesList.push(formNote);
+                    // });
                 },
             );
         },
@@ -203,7 +219,6 @@ export default {
         },
     },
     mounted: function () {
-        this.getCotationInfo();
         this.getNotesList();
     },
 };

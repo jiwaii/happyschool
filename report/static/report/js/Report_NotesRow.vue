@@ -25,7 +25,7 @@ export default {
     >
         <BCol>
             {{ note.student_info.student.first_name }} {{ note.student_info.student.last_name }} :
-            {{ (note.note != null)? `${toIntDecimalParser(note.note)} /` : "N/A" }}{{ note.max_note }}
+            {{ (note.note != null)? `${toIntDecimalParser(note.note)} / ${toIntDecimalParser(note.max_note)}` : "N/A" }}
             <!-- {{ note.note }} -->
         </BCol>
         <BCol
