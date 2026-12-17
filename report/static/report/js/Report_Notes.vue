@@ -1,23 +1,6 @@
 <template>
     <BContainer>
-        <div class="toast-container position-fixed p-3">
-            <BToast
-                variant="success"
-                v-model="showSaveAlert"
-                class="top-0 start-0"
-                dismissible
-            >
-                Points sauvegardés
-            </BToast>
-            <BToast
-                v-model="showErrorAlert"
-                variant="danger"
-                class="top-0 start-0"
-                dismissible
-            >
-                {{ msgError }}
-            </BToast>
-        </div>
+        <div class="toast-container position-fixed p-3" />
         <h2 v-if="cotationInfo">
             {{ cotationInfo.title }}
         </h2>
@@ -67,29 +50,13 @@
                     </BCol>
                     <!-- T-DATA -->
                 </BRow>
-                <div
-                    v-for="note in notesList"
-                    :key="note.id"
-                >
-                    <NoteRow
-                        :note="note"
-                    />
-                </div>
+                <NoteRow
+                    v-for="note,i in notesList"
+                    :key="i"
+                    :note="note"
+                    @delete="deleteNote(i)"
+                />
             </BCol>
-            <!-- <BCol cols="3">
-                <BTable
-                    striped
-                    responsive="sm"
-                    :items="studentsInCourse"
-                    :fields="studentFields"
-                >
-                    <template #cell(student)="data">
-                        {{ data.item.student_level.student.first_name }}
-                        {{ data.item.student_level.student.last_name }}
-                        {{ data.item.student_level.classe.year }}{{ data.item.student_level.classe.letter.toUpperCase() }}
-                    </template>
-                </BTable>
-            </BCol> -->
         </BRow>
     </BContainer>
 </template>
@@ -97,10 +64,16 @@
 <script>
 import axios from "axios";
 import NoteRow from "./Report_NotesRow.vue";
+import { useToast } from "bootstrap-vue-next";
+import { useModal } from "bootstrap-vue-next/composables/useModal";
 
 const token = { xsrfCookieName: "csrftoken", xsrfHeaderName: "X-CSRFToken" };
 
 export default {
+    setup: function () {
+        const { show } = useToast();
+        return { show, createModal: useModal().create };
+    },
     props: {
         cotationId: {
             type: String,
@@ -127,9 +100,6 @@ export default {
                     label: "Participants du cours",
                 },
             ],
-            showSaveAlert: 0,
-            showErrorAlert: 0,
-            msgError: "",
             toIntDecimalParser: (value) => {
                 return Intl.NumberFormat("fr-BE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value).toString();
             },
@@ -149,8 +119,7 @@ export default {
                     this.cotationInfo = response[0].data;
                     this.studentsInCourse = response[1].data.results;
                     this.existingNotesList = response[2].data.results;
-                    // console.log(this.existingNotesList);
-                    // console.log(this.studentsInCourse);
+
                     this.notesList = this.studentsInCourse.map((st) => {
                         delete st.date_end;
                         delete st.date_start;
@@ -161,7 +130,6 @@ export default {
                         st.max_note = this.cotationInfo.max_note;
                         st.cotation = this.cotationId;
                         const noteMatch = this.existingNotesList.find(n => n.student_level === st.student_level);
-                        console.log(noteMatch);
                         if (noteMatch) {
                             st.id = noteMatch.id;
                             st.note = noteMatch.note;
@@ -207,15 +175,59 @@ export default {
             Promise.all(promisesNotes).then(
                 () => {
                     console.log(promisesNotes);
-                    this.showSaveAlert = 2000;
+                    this.getNotesList();
+                    this.show({
+                        body: "Points sauvegardé",
+                        variant: "success",
+                        noCloseButton: true,
+                    });
                 },
             ).catch(
                 (error) => {
                     console.log(error);
-                    this.msgError = "Problème survenue durant la sauvegardes des notes";
-                    this.showErrorAlert = 5000;
+                    this.show({
+                        body: "Problème survenue durant la sauvegardes des notes",
+                        variant: "danger",
+                        noCloseButton: true,
+                    });
                 },
             );
+        },
+        deleteNote(index) {
+            console.log(this.notesList[index]);
+            const studentName = `${this.notesList[index].student_info.student.first_name} ${this.notesList[index].student_info.student.last_name}`;
+            this.msgInfo = `${studentName} `;
+            this.createModal({
+                body: "L'élève sera exclus de la cotation",
+                title: "Êtes-vous sûre ?",
+                okTitle: "Oui",
+                okVariant: "danger",
+                cancelTitle: "Non",
+                centered: true,
+            }).show().then((resp) => {
+                if (resp.ok) {
+                    return axios.delete(`/report/api/note/${this.notesList[index].id}/`, token)
+                        .then((response) => {
+                            console.log(response);
+                            delete this.notesList[index].id;
+                            this.notesList[index].note = null;
+                            this.notesList[index].comment = null;
+                            this.msgInfo = `${this.notesList[index].student_info}`;
+                            this.show({
+                                body: "Note supprimée",
+                                variant: "success",
+                                noCloseButton: true,
+                            });
+                        }).catch((err) => {
+                            this.show({
+                                title: "Une erreur s'est produite à la suppréssion",
+                                body: err,
+                                variant: "danger",
+                                noCloseButton: true,
+                            });
+                        });
+                }
+            });
         },
     },
     mounted: function () {

@@ -1,8 +1,13 @@
 <script>
 export default {
     props: {
-        note: JSON,
+        note: {
+            type: Object,
+            required: true,
+        },
+
     },
+    emits: ["delete"],
     methods: {
         // intDecimalParser(value) {
 
@@ -20,7 +25,7 @@ export default {
 <template>
     <!-- eslint-disable vue/no-mutating-props -->
     <BRow
-        :style="{color: (note.note < note.max_note/2)?'red':'black'}"
+        :style="{color: (note.note < note.max_note/2)? ((note.note == null)? 'blue': 'red') : 'black'}"
         class="note-row"
     >
         <BCol>
@@ -47,6 +52,15 @@ export default {
                 type="text"
                 v-model="note.comment"
             />
+        </BCol>
+        <BCol sm="1">
+            <BButton
+                @click="$emit('delete')"
+                variant=""
+                v-if="note.id > 0"
+            >
+                <IBiTrashFill color="red" />
+            </BButton>
         </BCol>
     </BRow>
 </template>
